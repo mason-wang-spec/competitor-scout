@@ -331,7 +331,7 @@ async function main() {
     ok(typeof lp.isScheduled === 'boolean', `loop scheduled=${lp.isScheduled}`);
 
     console.log('\n7. 页面导航 DOM');
-    for (const page of ['dashboard', 'competitors', 'product', 'roadmap', 'scan', 'settings', 'loop']) {
+    for (const page of ['dashboard', 'competitors', 'settings']) {
       const nav = await cdp.evaluate(`
         (function(){
           const btn = document.querySelector('[data-page="${page}"]');
@@ -348,6 +348,28 @@ async function main() {
       ok(nav.ok && nav.hasContent, `导航 ${page} →「${nav.title}」`);
       await sleep(200);
     }
+    for (const id of ['btn-edit-product-more', 'btn-open-scan', 'btn-open-roadmap']) {
+      await cdp.evaluate(`document.querySelector('[data-page="dashboard"]')?.click()`);
+      await sleep(400);
+      const nav = await cdp.evaluate(`
+        (function(){
+          const btn = document.getElementById('${id}');
+          if (!btn) return { ok:false, reason:'missing ${id}' };
+          btn.click();
+          return {
+            ok: true,
+            title: document.getElementById('page-title')?.textContent || '',
+            hasContent: !!(document.getElementById('content')?.innerHTML?.length > 20)
+          };
+        })()
+      `);
+      ok(nav.ok && nav.hasContent, `工作台动作 ${id} →「${nav.title}」`);
+      await sleep(200);
+    }
+    await cdp.evaluate(`document.querySelector('[data-page="settings"]')?.click()`);
+    await sleep(500);
+    const loopEmbedded = await cdp.evaluate(`!!document.getElementById('btn-loop-start')`);
+    ok(loopEmbedded, '设置页含 Loop');
 
     console.log('\n8. 竞品库视图切换');
     await cdp.evaluate(`document.querySelector('[data-page="competitors"]')?.click()`);
@@ -355,7 +377,7 @@ async function main() {
     const views = await cdp.evaluate(`
       (function(){
         const r = {};
-        for (const v of ['space','cards','table']) {
+        for (const v of ['space','cards','table','compare']) {
           const b = document.querySelector('[data-view="'+v+'"]');
           if (b) { b.click(); r[v] = true; }
           else r[v] = false;
@@ -370,7 +392,7 @@ async function main() {
       })()
     `);
     ok(views.hasThree, 'ThreatViz 已加载');
-    ok(views.views.space && views.views.cards && views.views.table, '三视图按钮存在并可点');
+    ok(views.views.space && views.views.cards && views.views.table && views.views.compare, '四视图按钮存在并可点');
     info(`viz-canvas children=${views.canvasKids}`);
 
     // 点回 space 并等渲染
@@ -390,7 +412,9 @@ async function main() {
     ok(vizState.hasWebGLCanvas && vizState.w > 0, `WebGL canvas ${vizState.w}x${vizState.h}`);
 
     console.log('\n9. 击败路径页');
-    await cdp.evaluate(`document.querySelector('[data-page="roadmap"]')?.click()`);
+    await cdp.evaluate(`document.querySelector('[data-page="dashboard"]')?.click()`);
+    await sleep(400);
+    await cdp.evaluate(`document.getElementById('btn-open-roadmap')?.click()`);
     await sleep(500);
     const rm = await cdp.evaluate(`
       (function(){
@@ -451,7 +475,9 @@ async function main() {
         } else {
           const doc = rd.data || rd;
           ok(!!doc.title || !!doc.phases, `路线图生成: ${doc.title || 'ok'}`);
-          await cdp.evaluate(`document.querySelector('[data-page="roadmap"]')?.click()`);
+          await cdp.evaluate(`document.querySelector('[data-page="dashboard"]')?.click()`);
+          await sleep(400);
+          await cdp.evaluate(`document.getElementById('btn-open-roadmap')?.click()`);
           await sleep(500);
           // 刷新展示
           await cdp.evaluate(`
@@ -466,8 +492,8 @@ async function main() {
           const hasRmViz = await cdp.evaluate(`!!document.getElementById('rm-viz-canvas')`);
           // 可能需要重新进入页面加载 latest
           await cdp.evaluate(`document.querySelector('[data-page="dashboard"]')?.click()`);
-          await sleep(200);
-          await cdp.evaluate(`document.querySelector('[data-page="roadmap"]')?.click()`);
+          await sleep(400);
+          await cdp.evaluate(`document.getElementById('btn-open-roadmap')?.click()`);
           await sleep(1000);
           const hasRmViz2 = await cdp.evaluate(`!!document.getElementById('rm-viz-canvas')`);
           ok(hasRmViz2 || hasRmViz, '击败路径多维图画布存在');

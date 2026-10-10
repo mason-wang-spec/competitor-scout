@@ -2858,3 +2858,101 @@ input:focus, select:focus, textarea:focus {
   .nav-item { padding: 8px 8px 8px 10px; }
   .stat-value { font-size: 20px; }
 }
+
+/* ===== Three places: workbench, library, settings ===== */
+.wb-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.wb-product {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wb-product-name {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 2px 0 4px;
+  letter-spacing: 0;
+}
+.wb-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.wb-next p {
+  color: var(--text-secondary);
+  margin: 6px 0 12px;
+  line-height: 1.5;
+}
+.wb-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+.more-panel {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 2px;
+}
+.more-panel summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  color: var(--text-secondary);
+  list-style: none;
+  font-size: 13px;
+}
+.more-panel summary::-webkit-details-marker { display: none; }
+.more-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 0 14px 14px;
+}
+.more-block { padding: 0 14px 14px; }
+.more-block h3 { margin-bottom: 8px; }
+.comp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: -4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 2px;
+}
+.comp-filters select { width: auto; min-width: 120px; }
+.back-link { margin-bottom: 12px; }
+.viz-axis-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.settings-block-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0 12px;
+}
+button.loop-pill {
+  appearance: none;
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text-secondary);
+  text-align: left;
+}
+.view-tabs { flex-wrap: wrap; max-width: 100%; }
+@media (max-width: 900px) {
+  .wb-head { grid-template-columns: 1fr; }
+  .wb-stats { grid-template-columns: 1fr 1fr; }
+}

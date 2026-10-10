@@ -87,11 +87,21 @@ const pages = [
   'loop',
   'settings',
 ];
+const navPages = ['dashboard', 'competitors', 'settings'];
 console.log('\n========== 3. 页面与导航 ==========');
 for (const p of pages) {
   ok(appJs.includes(`case '${p}'`), `page case: ${p}`);
+}
+for (const p of navPages) {
   ok(html.includes(`data-page="${p}"`), `nav: ${p}`);
 }
+for (const p of ['scan', 'product', 'roadmap', 'loop']) {
+  ok(!html.includes(`data-page="${p}"`), `not a sidebar page: ${p}`);
+}
+ok(appJs.includes('id="btn-open-scan"'), 'workbench action: scan');
+ok(appJs.includes('id="btn-open-roadmap"'), 'workbench action: roadmap');
+ok(appJs.includes('id="btn-export"'), 'workbench action: export');
+ok(appJs.includes('id="loop-section"'), 'loop lives in settings');
 
 console.log('\n========== 4. 可视化关键符号 ==========');
 for (const m of [

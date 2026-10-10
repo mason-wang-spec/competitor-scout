@@ -71,6 +71,7 @@ body.demo-web .settings-demo-notice {
   border: 1px solid var(--border);
   background: transparent;
   border-radius: 2px;
+  margin-bottom: 12px;
 }
 body.demo-web .settings-demo-notice h3 {
   color: var(--text);

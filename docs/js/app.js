@@ -252,13 +252,20 @@
   }
 
   const titles = {
-    dashboard: ['仪表盘', '威胁态势、就绪度与待确认事项'],
-    competitors: ['竞品库', '三维威胁空间 · 卡片 · 高维表 · 人工筛选'],
-    scan: ['智能扫描', 'LLM 研究 + BM25/RAG 自动威胁 + 待人工筛选'],
-    product: ['我的产品', '多产品 · 规格书上传解析 · 人工确认后入库'],
-    roadmap: ['击败路径', 'AI 模拟：要打败竞品，产品应做成什么样'],
-    loop: ['Loop 引擎', '定时扫描，发现高威胁即通知'],
-    settings: ['设置', '模型、通知、备份与导出'],
+    dashboard: ['工作台', '产品、下一步、威胁与待确认'],
+    competitors: ['竞品库', '同一库：空间、卡片、表格、参数对比'],
+    scan: ['扫描', '按我的产品找一轮对手'],
+    product: ['编辑产品', '规格、价格与渠道'],
+    roadmap: ['击败路径', '针对当前产品与高威胁竞品'],
+    loop: ['设置', '定时扫描与通知'],
+    settings: ['设置', '模型、Loop、语言与本地数据'],
+  };
+
+  const shellFor = {
+    scan: 'dashboard',
+    product: 'dashboard',
+    roadmap: 'dashboard',
+    loop: 'settings',
   };
 
   const dimLabels = {
@@ -525,6 +532,33 @@
   "浏览器 Demo": "Browser Demo",
   "智能扫描": "Smart Scan",
   "我的产品": "My Products",
+  "工作台": "Workbench",
+  "产品、下一步、威胁与待确认": "Product, next step, threat, and review",
+  "同一库：空间、卡片、表格、参数对比": "One library: space, cards, table, param compare",
+  "扫描": "Scan",
+  "按我的产品找一轮对手": "Find rivals from my product",
+  "编辑产品": "Edit product",
+  "规格、价格与渠道": "Specs, price, and channels",
+  "针对当前产品与高威胁竞品": "For the current product and high-threat rivals",
+  "定时扫描与通知": "Scheduled scan and alerts",
+  "模型、Loop、语言与本地数据": "Model, Loop, language, and local data",
+  "返回工作台": "Back to workbench",
+  "还没有产品": "No product yet",
+  "添加产品": "Add product",
+  "先写清楚你卖什么，后面的扫描和威胁才有基准。": "Describe what you sell first. Scan and threat scores need that baseline.",
+  "补上这一步之后才能扫描。": "Finish this step before scanning.",
+  "扫描新竞品": "Scan for rivals",
+  "库里没有待确认项。需要新对手时再扫描。": "Nothing waiting for review. Scan when you want new rivals.",
+  "先确认这几家，确认后才进入威胁图。": "Confirm these first. Only confirmed rivals enter the threat picture.",
+  "其他动作": "Other actions",
+  "配置清单": "Setup checklist",
+  "扫描记录": "Scan history",
+  "重算判定": "Rescore",
+  "筛选": "Filters",
+  "坐标": "Axes",
+  "定时 Loop": "Scheduled Loop",
+  "确认后才会记入威胁图。": "It joins the threat picture after you confirm it.",
+  "为此竞品做击败路径": "Beat roadmap for this rival",
   "击败路径": "Beat Roadmap",
   "立即扫描": "Scan now",
   "暂无通知": "No notifications",
@@ -1068,10 +1102,15 @@
   }
 
   // ---------- navigation ----------
+  function backToWorkbench() {
+    return `<button type="button" class="btn ghost back-link" id="btn-back-workbench">${esc(t('返回工作台'))}</button>`;
+  }
+
   function navigate(page) {
     disposeThreatViz();
     state.page = page;
-    $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
+    const shell = shellFor[page] || page;
+    $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === shell));
     const [tt, ss] = titles[page] || ['', ''];
     $('#page-title').textContent = t(tt);
     let sub = ss;
@@ -1110,8 +1149,12 @@
           bindLoop();
           break;
         case 'settings':
-          content.innerHTML = trHtml(await pageSettings());
+          content.innerHTML = trHtml(
+            (await pageSettings()) +
+              `<div id="loop-section" class="section-gap"><h3 class="settings-block-title">${esc(t('定时 Loop'))}</h3>${await pageLoop()}</div>`
+          );
           bindSettings();
+          bindLoop();
           break;
         default:
           content.innerHTML = '';
@@ -1128,6 +1171,11 @@
         </div>`);
       $('#btn-retry')?.addEventListener('click', () => renderPage());
     }
+    $('#btn-back-workbench')?.addEventListener('click', () => navigate('dashboard'));
+    if (state.scrollLoop && state.page === 'settings') {
+      state.scrollLoop = false;
+      $('#loop-section')?.scrollIntoView({ block: 'start' });
+    }
     refreshLoopPill();
   }
 
@@ -1137,18 +1185,19 @@
     setReadiness(stats.readiness);
     const history = await call(api.listHistory(6));
     const r = stats.readiness || {};
+    let activeProduct = null;
+    try {
+      const pl = await call(api.listProducts());
+      const products = pl?.products || [];
+      activeProduct = products.find((p) => p.id === pl.activeId) || products[0] || null;
+    } catch {
+      activeProduct = null;
+    }
 
     const checklistComplete =
       r.complete === true ||
       ((r.checks || []).length > 0 && (r.checks || []).every((c) => c.done)) ||
       (r.percent >= 100 && !r.next);
-
-    const banner = !checklistComplete
-      ? `<div class="banner ${r.canScan ? '' : 'warn'}">
-            <span>${r.canScan ? `就绪度 ${r.percent}% — 还可继续完善配置` : `尚未就绪（${r.percent}%）— ${esc(r.next?.title || '请完成基础配置')}`}</span>
-            <button class="btn sm" id="btn-goto-next">${r.canScan ? '查看清单' : '去完成'}</button>
-          </div>`
-      : '';
 
     const checks = (r.checks || [])
       .map(
@@ -1176,7 +1225,7 @@
       </div>`
       )
       .join('') ||
-      emptyState('◎', '还没有已确认竞品', '完成扫描后，在待确认队列中确认入库', '去扫描', 'dash-to-scan');
+      '<p class="muted empty-hint">确认后才会记入威胁图。</p>';
 
     const pendingRows = (stats.pendingList || [])
       .map(
@@ -1213,53 +1262,86 @@
       )
       .join('') || '<tr><td colspan="6" class="muted">暂无扫描记录</td></tr>';
 
+    const pendingN = stats.pending || 0;
+    let nextTitle = '';
+    let nextBody = '';
+    let nextBtn = '';
+    if (!activeProduct) {
+      nextTitle = '下一步';
+      nextBody = '先写清楚你卖什么，后面的扫描和威胁才有基准。';
+      nextBtn = `<button class="btn primary" id="btn-next" data-kind="product" type="button">添加产品</button>`;
+    } else if (!r.canScan) {
+      nextTitle = '下一步';
+      nextBody = '补上这一步之后才能扫描。';
+      nextBtn = `<button class="btn primary" id="btn-next" data-kind="${esc(r.next?.cta || 'settings')}" type="button">${esc(r.next?.title || '去完成')}</button>`;
+    } else if (pendingN > 0) {
+      nextTitle = '下一步';
+      nextBody = '先确认这几家，确认后才进入威胁图。';
+      nextBtn = '';
+    } else {
+      nextTitle = '下一步';
+      nextBody = '库里没有待确认项。需要新对手时再扫描。';
+      nextBtn = `<button class="btn primary" id="btn-next" data-kind="scan" type="button">扫描新竞品</button>`;
+    }
+
+    const productHtml = activeProduct
+      ? `<div>
+          <div class="stat-label">我的产品</div>
+          <div class="wb-product-name">${esc(activeProduct.name)}</div>
+          <div class="muted">${esc(activeProduct.category || '未分类')} · ${esc(money(activeProduct.price))}</div>
+        </div>
+        <button class="btn" id="btn-edit-product" type="button">编辑</button>`
+      : `<div>
+          <div class="stat-label">我的产品</div>
+          <div class="wb-product-name">还没有产品</div>
+          <div class="muted">确认卖什么、卖多少、走哪些渠道。</div>
+        </div>`;
+
     return `
-      ${banner}
-      <div class="grid stats">
-        <div class="card stat-card">
-          <div class="stat-label">竞品总量</div>
-          <div class="stat-value">${stats.total}</div>
-          <div class="stat-hint">已确认 ${stats.confirmed} · 待确认 ${stats.pending}</div>
-        </div>
-        <div class="card stat-card">
-          <div class="stat-label">高威胁</div>
-          <div class="stat-value" style="color:var(--danger)">${stats.highThreat}</div>
-          <div class="stat-hint">威胁指数 ≥ 65%</div>
-        </div>
-        <div class="card stat-card">
-          <div class="stat-label">平均威胁</div>
-          <div class="stat-value">${Math.round((stats.avgThreat || 0) * 100)}%</div>
-          <div class="stat-hint">已确认竞品均值</div>
-        </div>
-        <div class="card stat-card">
-          <div class="stat-label">情报完整度</div>
-          <div class="stat-value">${Math.round(((cov.price || 0) + (cov.channels || 0) + (cov.specs || 0)) / 3)}%</div>
-          <div class="stat-hint">价格 ${cov.price || 0}% · 渠道 ${cov.channels || 0}% · 规格 ${cov.specs || 0}%</div>
-        </div>
+      <div class="wb-head">
+        <section class="card wb-product">${productHtml}</section>
+        <section class="card wb-next">
+          <div class="stat-label">${nextTitle}</div>
+          <p>${nextBody}</p>
+          ${nextBtn}
+        </section>
       </div>
 
-      <div class="grid ${checklistComplete ? '' : 'two'} section-gap">
+      <section class="card">
+        <h3>威胁</h3>
+        <div class="wb-stats">
+          <div><div class="stat-label">竞品</div><div class="stat-value">${stats.total}</div><div class="stat-hint">已确认 ${stats.confirmed}</div></div>
+          <div><div class="stat-label">高威胁</div><div class="stat-value" style="color:var(--danger)">${stats.highThreat}</div><div class="stat-hint">≥ 65%</div></div>
+          <div><div class="stat-label">平均</div><div class="stat-value">${Math.round((stats.avgThreat || 0) * 100)}%</div><div class="stat-hint">已确认均值</div></div>
+          <div><div class="stat-label">完整度</div><div class="stat-value">${Math.round(((cov.price || 0) + (cov.channels || 0) + (cov.specs || 0)) / 3)}%</div><div class="stat-hint">价 ${cov.price || 0}% · 渠 ${cov.channels || 0}% · 规 ${cov.specs || 0}%</div></div>
+        </div>
+        <div class="section-gap">${topRows}</div>
+      </section>
+
+      <section class="card section-gap" id="confirm-queue">
+        <h3>待确认${pendingN ? ` · ${pendingN}` : ''}</h3>
+        ${pendingRows}
+      </section>
+
+      <details class="more-panel">
+        <summary>其他动作</summary>
+        <div class="more-body">
+          <button class="btn" id="btn-open-scan" type="button">扫描</button>
+          <button class="btn" id="btn-open-roadmap" type="button">击败路径</button>
+          <button class="btn" id="btn-edit-product-more" type="button">编辑产品</button>
+          <button class="btn" id="btn-export" type="button">导出</button>
+          <button class="btn" id="btn-reanalyze" type="button" title="按判定规则重算威胁分">重算判定</button>
+        </div>
         ${
           checklistComplete
             ? ''
-            : `<div class="card">
-          <h3>配置清单 <span class="muted" style="font-weight:500;font-size:12px">${r.percent || 0}%</span></h3>
-          <div class="check-list">${checks}</div>
-        </div>`
+            : `<div class="more-block">
+                <h3>配置清单 <span class="muted" style="font-weight:500;font-size:12px">${r.percent || 0}%</span></h3>
+                <div class="check-list">${checks}</div>
+              </div>`
         }
-        <div class="card">
-          <h3>待确认队列</h3>
-          ${pendingRows}
-        </div>
-      </div>
-
-      <div class="grid two section-gap">
-        <div class="card">
-          <h3>最具威胁 <button class="btn sm" id="btn-reanalyze" title="按判定规则重算威胁分">全库重算判定</button></h3>
-          ${topRows}
-        </div>
-        <div class="card">
-          <h3>扫描历史</h3>
+        <div class="more-block">
+          <h3>扫描记录</h3>
           <table class="table">
             <thead>
               <tr><th>时间</th><th>状态</th><th>发现</th><th>新增</th><th>高威胁</th><th>摘要</th></tr>
@@ -1267,7 +1349,7 @@
             <tbody>${histRows}</tbody>
           </table>
         </div>
-      </div>`;
+      </details>`;
   }
 
   function bindDashboard() {
@@ -1303,6 +1385,14 @@
       const next = state.readiness?.next;
       navigate(next?.cta || 'settings');
     });
+    $('#btn-next')?.addEventListener('click', () => {
+      const kind = $('#btn-next')?.dataset.kind;
+      if (kind) navigate(kind);
+    });
+    $('#btn-edit-product')?.addEventListener('click', () => navigate('product'));
+    $('#btn-edit-product-more')?.addEventListener('click', () => navigate('product'));
+    $('#btn-open-scan')?.addEventListener('click', () => navigate('scan'));
+    $('#btn-open-roadmap')?.addEventListener('click', () => navigate('roadmap'));
     $('#dash-to-scan')?.addEventListener('click', () => navigate('scan'));
     $('#btn-reanalyze')?.addEventListener('click', async () => {
       if (state.threatRunning) {
@@ -1459,13 +1549,6 @@
 
     const view = state.compView || 'space';
     return `
-      <div class="banner">
-        <span>判定：BM25+RAG · <strong>对比表</strong>：规格<strong>参数逐项</strong>对齐（不改判定）</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn sm primary" id="btn-compare-matrix" title="按规格参数一条一条对比，不写回威胁判定">参数对比表</button>
-          <button class="btn sm" id="btn-rag-rerank" title="按判定规则重算威胁分">全库重算判定</button>
-        </div>
-      </div>
       <div id="threat-progress-bar" class="threat-progress hidden">
         <div class="threat-progress-top">
           <span id="threat-progress-text">待命</span>
@@ -1475,6 +1558,15 @@
       </div>
       <div class="toolbar">
         <input class="search" id="comp-search" type="text" placeholder="搜索名称 / 公司 / 描述…" />
+        <div class="view-tabs" id="view-tabs">
+          <button type="button" data-view="space" class="${view === 'space' ? 'active' : ''}">空间图</button>
+          <button type="button" data-view="cards" class="${view === 'cards' ? 'active' : ''}">卡片</button>
+          <button type="button" data-view="table" class="${view === 'table' ? 'active' : ''}">高维表</button>
+          <button type="button" data-view="compare" class="${view === 'compare' ? 'active' : ''}">参数对比</button>
+        </div>
+        <button class="btn" id="btn-toggle-filters" type="button">筛选</button>
+      </div>
+      <div id="comp-filters" class="comp-filters hidden">
         <select id="comp-status">
           <option value="">全部状态</option>
           <option value="pending">待人工确认</option>
@@ -1493,16 +1585,10 @@
           <option value="rules">仅规则</option>
           <option value="rules_fallback">规则回退</option>
         </select>
-        <div class="view-tabs" id="view-tabs">
-          <button type="button" data-view="space" class="${view === 'space' ? 'active' : ''}">空间图</button>
-          <button type="button" data-view="cards" class="${view === 'cards' ? 'active' : ''}">卡片</button>
-          <button type="button" data-view="table" class="${view === 'table' ? 'active' : ''}">高维表</button>
-          <button type="button" data-view="compare" class="${view === 'compare' ? 'active' : ''}">参数对比</button>
-        </div>
-        <div class="spacer"></div>
-        <button class="btn" id="btn-export-csv">导出</button>
-        <button class="btn" id="btn-add-manual">手动添加</button>
-        <button class="btn primary" id="btn-goto-scan">去扫描</button>
+        <button class="btn" id="btn-export-csv" type="button">导出</button>
+        <button class="btn" id="btn-add-manual" type="button">手动添加</button>
+        <button class="btn" id="btn-rag-rerank" type="button" title="按判定规则重算威胁分">重算判定</button>
+        <button class="btn" id="btn-goto-scan" type="button">扫描</button>
       </div>
       <div id="comp-main" class="comp-layout">
         ${renderCompMain(list, view)}
@@ -1519,6 +1605,10 @@
               <button type="button" data-mode="2d">2D</button>
               <button type="button" data-mode="1d">1D</button>
             </div>
+            <button type="button" class="btn sm" id="btn-viz-axes">坐标</button>
+            <span class="muted" style="font-size:11px;margin-left:auto">浅色=当前基准 · 绿色=其他我方产品 · 球=竞品</span>
+          </div>
+          <div class="viz-axis-extra hidden" id="viz-axes-panel">
             <div class="viz-axis-pick">
               <label>X <select id="viz-x">${dimOptsHtml('price')}</select></label>
               <label id="viz-y-wrap">Y <select id="viz-y">${dimOptsHtml('features')}</select></label>
@@ -1528,7 +1618,6 @@
               空间基准
               <select id="viz-baseline" style="min-width:140px"></select>
             </label>
-            <span class="muted" style="font-size:11px;margin-left:auto">浅色=当前基准 · 绿色=其他我方产品 · 球=竞品</span>
           </div>
           <div class="viz-canvas-wrap" id="viz-canvas"></div>
           <div class="viz-legend">
@@ -1750,11 +1839,13 @@
           </div>
         </div>
         <div class="comp-card-channels">${channels || '<span class="muted">无渠道</span>'}</div>
-        <div class="comp-card-actions" onclick="event.stopPropagation()">
-          <button class="btn sm" data-open="${esc(c.id)}">详情</button>
-          ${c.status === 'pending' ? `<button class="btn sm success" data-confirm="${esc(c.id)}">确认</button>` : ''}
-          <button class="btn sm" data-verify="${esc(c.id)}">Agent</button>
-        </div>
+        ${
+          c.status === 'pending'
+            ? `<div class="comp-card-actions" onclick="event.stopPropagation()">
+          <button class="btn sm success" data-confirm="${esc(c.id)}">确认</button>
+        </div>`
+            : ''
+        }
       </div>`;
   }
 
@@ -1868,6 +1959,9 @@
   function bindCompetitors() {
     $('#empty-to-scan')?.addEventListener('click', () => navigate('scan'));
     $('#btn-goto-scan')?.addEventListener('click', () => navigate('scan'));
+    $('#btn-toggle-filters')?.addEventListener('click', () => {
+      $('#comp-filters')?.classList.toggle('hidden');
+    });
     $('#btn-add-manual')?.addEventListener('click', () => showManualAdd());
     $('#btn-export-csv')?.addEventListener('click', async () => {
       try {
@@ -2005,6 +2099,9 @@
     };
 
     function bindVizControls() {
+      $('#btn-viz-axes')?.addEventListener('click', () => {
+        $('#viz-axes-panel')?.classList.toggle('hidden');
+      });
       $$('#viz-mode [data-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
           $$('#viz-mode [data-mode]').forEach((b) => b.classList.remove('active'));
@@ -2240,6 +2337,7 @@
           </div>
           <div class="row-actions">
             <button class="btn" data-close-modal>关闭</button>
+            <button class="btn${c.status === 'confirmed' ? ' primary' : ''}" id="c-roadmap">击败路径</button>
             <button class="btn" id="c-verify">Agent 确认</button>
             <button class="btn" id="c-rescore" title="按判定规则重算威胁分">重算判定</button>
             ${c.status !== 'confirmed' ? '<button class="btn primary" id="c-confirm">人工确认入库</button>' : ''}
@@ -2251,6 +2349,10 @@
       $('[data-url]', $('#modal-card'))?.addEventListener('click', (e) => {
         e.preventDefault();
         api.openExternal(e.currentTarget.dataset.url);
+      });
+      $('#c-roadmap')?.addEventListener('click', () => {
+        closeModal();
+        navigate('roadmap');
       });
       $('#c-confirm')?.addEventListener('click', async () => {
         await call(api.confirmCompetitor(id));
@@ -2554,6 +2656,7 @@
   function pageScan() {
     const can = state.readiness?.canScan;
     return `
+      ${backToWorkbench()}
       ${
         !can
           ? `<div class="banner warn">
@@ -2714,6 +2817,7 @@
       : '<p class="muted empty-hint">还没有产品，请在下方添加第一个</p>';
 
     return `
+      ${backToWorkbench()}
       <div class="banner">
         <span>支持上传规格书（PDF / Word / Excel / TXT…）→ AI 抽取 → <strong>逐项人工确认</strong> 后再写入产品</span>
         <button class="btn sm primary" id="btn-upload-spec">选择文件</button>
@@ -3179,6 +3283,7 @@
     const focusId = pl.activeId || plist[0]?.id || '';
 
     return `
+      ${backToWorkbench()}
       <div class="banner">
         <span>基于我方产品 + 高威胁竞品，AI 模拟「要赢该做成什么样」的可执行 Roadmap</span>
       </div>
@@ -3530,9 +3635,6 @@
       .join('') || '<tr><td colspan="6" class="muted">暂无记录</td></tr>';
 
     return `
-      <div class="banner">
-        <span>后台扫描也会写<strong>完整日志与明细</strong>。点下方历史「详情」可查看逐步过程、发现列表与威胁分。</span>
-      </div>
       <div class="grid two">
         <div class="card">
           <h3>引擎状态</h3>
@@ -3573,7 +3675,7 @@
               <option value="0.85" ${loop.threatThreshold == 0.85 ? 'selected' : ''}>85%</option>
             </select>
           </div>
-          <button class="btn primary" id="btn-loop-save">保存配置</button>
+          <button class="btn" id="btn-loop-save">保存配置</button>
           <p class="muted" style="margin-top:14px;font-size:12px;line-height:1.6">
             后台扫描实时日志见下方；历史点「详情」可看完整步骤。
           </p>
@@ -3760,7 +3862,7 @@
           </div>
           <div class="row-actions">
             <button class="btn" id="btn-test-llm">测试连接</button>
-            <button class="btn primary" id="btn-save-llm">保存</button>
+            <button class="btn" id="btn-save-llm">保存</button>
           </div>
           <p class="muted" id="llm-test-msg" style="margin-top:10px;font-size:12px"></p>
         </div>`;
@@ -3773,9 +3875,10 @@
             <button type="button" class="lang-btn ${state.lang==='en'?'active':''}" data-lang="en">English</button>
           </div>
         </div>
+        ${demo ? llmCard : ''}
         <div class="grid two">
-        ${llmCard}
-        <div>
+        ${demo ? '' : llmCard}
+        ${demo ? '' : '<div>'}
           <div class="card">
             <h3>通知</h3>
             <div class="switch-row">
@@ -3796,9 +3899,9 @@
                 <option value="0.75" ${n.minThreat == 0.75 ? 'selected' : ''}>75%</option>
               </select>
             </div>
-            <button class="btn primary" id="btn-save-notify">保存通知</button>
+            <button class="btn" id="btn-save-notify">保存通知</button>
           </div>
-          <div class="card section-gap">
+          <div class="card${demo ? '' : ' section-gap'}">
             <h3>数据</h3>
             <p class="muted" style="font-size:12px;line-height:1.6;margin-bottom:12px">
               本地单机存储。可导出竞品、整库备份或从备份恢复。
@@ -3810,7 +3913,7 @@
               <button class="btn" id="btn-restore">恢复备份</button>
             </div>
           </div>
-        </div>
+        ${demo ? '' : '</div>'}
       </div>`;
   }
 
@@ -4119,13 +4222,18 @@
   // ---------- global ----------
   function bindGlobal() {
     $$('.nav-item').forEach((btn) => btn.addEventListener('click', () => navigate(btn.dataset.page)));
-    $('#btn-quick-scan')?.addEventListener('click', () => navigate('scan'));
-    $('#btn-export')?.addEventListener('click', async () => {
+    $('#loop-pill')?.addEventListener('click', () => {
+      state.scrollLoop = true;
+      navigate('settings');
+    });
+    document.body.addEventListener('click', async (e) => {
+      const exportBtn = e.target.closest('#btn-export');
+      if (!exportBtn) return;
       try {
         const r = await call(api.exportCompetitors('json'));
         if (!r.canceled) toast(`已导出 ${r.count} 条`, 'success');
-      } catch (e) {
-        toast(e.message, 'error');
+      } catch (err) {
+        toast(err.message, 'error');
       }
     });
     $('#btn-notify-toggle')?.addEventListener('click', () => $('#notify-drawer').classList.toggle('hidden'));
@@ -4193,8 +4301,8 @@
           appendScanLog({ level, stage: p.stage, message: p.message });
         }
       }
-      // Loop 页实时日志（后台扫描也能看）
-      if (state.page === 'loop') {
+      // Loop 控制台在设置页里（旧的独立 Loop 页也保留）
+      if (state.page === 'loop' || state.page === 'settings') {
         if (p.percent != null) {
           const bar = $('#loop-live-progress');
           if (bar) bar.style.width = `${p.percent}%`;
@@ -4221,7 +4329,7 @@
 
     api.on('loop:scan-complete', (result) => {
       refreshLoopPill();
-      if (state.page === 'dashboard' || state.page === 'loop') renderPage();
+      if (state.page === 'dashboard' || state.page === 'loop' || state.page === 'settings') renderPage();
       if (result.newCount > 0) {
         pushNotify({
           id: Date.now().toString(),

@@ -53,24 +53,16 @@
       </div>
 
       <nav class="nav" id="nav">
-        <button class="nav-item active" data-page="dashboard" data-i18n-zh="仪表盘" data-i18n-en="Dashboard"><span class="nav-icon">◈</span> 仪表盘</button>
-        <button class="nav-item" data-page="competitors" data-i18n-zh="竞品库" data-i18n-en="Competitors"><span class="nav-icon">◎</span> 竞品库</button>
-        <button class="nav-item" data-page="scan" data-i18n-zh="智能扫描" data-i18n-en="Smart Scan"><span class="nav-icon">⟳</span> 智能扫描</button>
-        <button class="nav-item" data-page="product" data-i18n-zh="我的产品" data-i18n-en="My Products"><span class="nav-icon">◇</span> 我的产品</button>
-        <button class="nav-item" data-page="roadmap" data-i18n-zh="击败路径" data-i18n-en="Beat Roadmap"><span class="nav-icon">⇢</span> 击败路径</button>
-        <button class="nav-item" data-page="loop" data-i18n-zh="Loop 引擎" data-i18n-en="Loop Engine"><span class="nav-icon">◷</span> Loop 引擎</button>
+        <button class="nav-item active" data-page="dashboard" data-i18n-zh="工作台" data-i18n-en="Workbench"><span class="nav-icon">◈</span> 工作台</button>
+        <button class="nav-item" data-page="competitors" data-i18n-zh="竞品库" data-i18n-en="Library"><span class="nav-icon">◎</span> 竞品库</button>
         <button class="nav-item" data-page="settings" data-i18n-zh="设置" data-i18n-en="Settings"><span class="nav-icon">⚙</span> 设置</button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="lang-switch" title="Language">
-          <button type="button" class="lang-btn active" data-lang="zh">中文</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-        </div>
-        <div class="loop-pill" id="loop-pill">
+        <button type="button" class="loop-pill" id="loop-pill" data-i18n-title-zh="定时扫描在设置里" data-i18n-title-en="Scheduled scan lives in Settings" title="定时扫描在设置里">
           <span class="dot"></span>
           <span id="loop-pill-text">Loop 未启动</span>
-        </div>
+        </button>
       </div>
     </aside>
 
@@ -85,8 +77,6 @@
             <span class="notify-mark" aria-hidden="true"></span>
             <span id="notify-badge" class="badge hidden">0</span>
           </button>
-          <button class="btn" id="btn-export" data-i18n-zh="导出" data-i18n-en="Export" data-i18n-title-zh="导出" data-i18n-title-en="Export" title="导出">导出</button>
-          <button class="btn primary" id="btn-quick-scan" data-i18n-zh="立即扫描" data-i18n-en="Scan now">立即扫描</button>
         </div>
       </header>
 
