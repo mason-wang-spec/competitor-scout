@@ -193,7 +193,7 @@
       onSelect: (c) => {
         if (c?.id) openCompetitor(c.id);
       },
-      onSelectProduct: () => toast('蓝钻 = 我方现状能力', 'info'),
+      onSelectProduct: () => toast('浅色标记 = 我方现状能力', 'info'),
       onSelectTarget: (t) =>
         toast(t?.meta?.winTheme || t?.name || '金色 = AI 模拟目标产品', 'info'),
     });
@@ -238,13 +238,13 @@
             <label id="rm-viz-y-wrap">Y <select id="rm-viz-y">${dimOptsHtml('features')}</select></label>
             <label id="rm-viz-z-wrap">Z <select id="rm-viz-z">${dimOptsHtml('channels')}</select></label>
           </div>
-          <span class="muted" style="font-size:11px;margin-left:auto">蓝=现状 · 金=模拟目标 · 球=竞品 · 金线=击败路径</span>
+          <span class="muted" style="font-size:11px;margin-left:auto">浅色=现状 · 金=模拟目标 · 球=竞品 · 金线=击败路径</span>
         </div>
         <div class="viz-canvas-wrap" id="rm-viz-canvas"></div>
         <div class="viz-legend">
-          <span><i class="swatch" style="background:#6b9bff"></i>我方现状</span>
-          <span><i class="swatch" style="background:#fbbf24"></i>模拟目标</span>
-          <span><i class="swatch" style="background:#fb7185"></i>高威胁竞品</span>
+          <span><i class="swatch" style="background:#e4ddd0"></i>我方现状</span>
+          <span><i class="swatch" style="background:#c4a36a"></i>模拟目标</span>
+          <span><i class="swatch" style="background:#c47064"></i>高威胁竞品</span>
           <span class="viz-grad"><span>弱</span><i></i><span>强</span></span>
         </div>
         <p class="viz-hint">多维能力空间：把 AI 路线图量化为「目标点」，金线表示从现状到目标的击败路径；虚线连向主要竞品。</p>
@@ -298,11 +298,11 @@
   "威胁判定：基准产品 RAG + 多产品取最高（对比表不在此生成）": "Threat: baseline RAG + multi-product max (no param table here)",
   "LLM 研究 + BM25/RAG 自动威胁 + 待人工筛选": "LLM research + BM25/RAG threat + human review",
   "判定用 BM25+RAG；逐产品细致对比请到竞品库「对比表」": "Scoring: BM25+RAG · param compare in Competitors → Compare",
-  "蓝=现状 · 金=模拟目标 · 球=竞品 · 金线=击败路径": "Blue=current · Gold=target · Ball=competitors · Gold line=beat path",
+  "浅色=现状 · 金=模拟目标 · 球=竞品 · 金线=击败路径": "Light=current · Brass=target · Ball=competitors · Brass line=beat path",
   "高维（≥4）用表呈现各维度分值；1–3 维请用「空间图」。": "High-dim (≥4) table; use Space view for 1–3 dims.",
   "规格、渠道、关键词会显著提升威胁匹配精度；支持多产品组合": "Specs, channels & keywords improve threat matching",
   "判定侧参考（取最高为威胁分）· 细致对比请用「对比表」": "Score reference (max = threat) · use Compare for detail",
-  "蓝钻=当前基准 · 青钻=其他我方产品 · 球=竞品": "Blue=baseline · Teal=other products · Ball=competitors",
+  "浅色=当前基准 · 绿色=其他我方产品 · 球=竞品": "Light=baseline · Green=other products · Ball=competitors",
   "点下方历史「详情」可查看逐步过程、发现列表与威胁分。": "Open Details below for steps, finds & scores.",
   "后台扫描实时日志见下方；历史点「详情」可看完整步骤。": "Live logs below; Details for full steps.",
   "Three.js 可视化加载中…请稍后切换视图重试": "Three.js visualization loading… switch view to retry",
@@ -355,7 +355,7 @@
   "模型、通知、备份与导出": "Model, notifications, backup & export",
   "按判定规则重算威胁分…": "Rescoring by rules…",
   "就绪 · 等待发起扫描": "Ready — waiting to start scan",
-  "蓝钻 = 我方现状能力": "Blue diamond = our current capability",
+  "浅色标记 = 我方现状能力": "Light mark = our current capability",
   "Provider 预设": "Provider preset",
   "MiniMax（国内）": "MiniMax (China)",
   "MiniMax（国际）": "MiniMax (Intl)",
@@ -1528,13 +1528,13 @@
               空间基准
               <select id="viz-baseline" style="min-width:140px"></select>
             </label>
-            <span class="muted" style="font-size:11px;margin-left:auto">蓝钻=当前基准 · 青钻=其他我方产品 · 球=竞品</span>
+            <span class="muted" style="font-size:11px;margin-left:auto">浅色=当前基准 · 绿色=其他我方产品 · 球=竞品</span>
           </div>
           <div class="viz-canvas-wrap" id="viz-canvas"></div>
           <div class="viz-legend">
-            <span><i class="swatch" style="background:#6b9bff"></i>当前基准</span>
-            <span><i class="swatch" style="background:#2dd4bf"></i>其他我方</span>
-            <span><i class="swatch" style="background:#f43f5e"></i>高威胁连线</span>
+            <span><i class="swatch" style="background:#e4ddd0"></i>当前基准</span>
+            <span><i class="swatch" style="background:#8aa57c"></i>其他我方</span>
+            <span><i class="swatch" style="background:#c47064"></i>高威胁连线</span>
             <span class="viz-grad"><span>低</span><i></i><span>高</span></span>
           </div>
           <p class="viz-hint">拖拽旋转 · 滚轮缩放 · 点击球体/标签查看详情。多产品时威胁取最高分；空间以<strong>当前基准</strong>为原点，切换后建议「全库重算」。</p>

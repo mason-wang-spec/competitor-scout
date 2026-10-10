@@ -17,17 +17,17 @@ const DIM_OPTIONS = [
 ];
 
 const PALETTE = {
-  bg: 0x080a12,
-  fog: 0x0a0c16,
-  grid: 0x1e2638,
-  gridMajor: 0x2d3850,
-  axisX: 0x6b9bff,
-  axisY: 0x5eead4,
-  axisZ: 0xc4b5fd,
-  self: 0x6b9bff,
-  selfGlow: 0x3b6fff,
-  peer: 0x2dd4bf,
-  peerGlow: 0x0f766e,
+  bg: 0x12110e,
+  fog: 0x12110e,
+  grid: 0x3a342c,
+  gridMajor: 0x5c5348,
+  axisX: 0xc4a36a,
+  axisY: 0x8aa57c,
+  axisZ: 0xa39888,
+  self: 0xe4ddd0,
+  selfGlow: 0xc4a36a,
+  peer: 0x8aa57c,
+  peerGlow: 0x4e6246,
 };
 
 function clamp01(n) {
@@ -41,15 +41,14 @@ function dimValue(c, key) {
   return clamp01((c.threat_dimensions || {})[key] ?? 0);
 }
 
-/** 冷青 → 琥珀 → 玫红，饱和度更高级 */
+/** 低威胁鼠尾草绿 → 中威胁黄铜 → 高威胁砖红 */
 function threatColor(score) {
   const s = clamp01(score);
   const stops = [
-    { t: 0, c: [56, 189, 248] }, // sky
-    { t: 0.35, c: [52, 211, 153] }, // emerald
-    { t: 0.55, c: [251, 191, 36] }, // amber
-    { t: 0.78, c: [251, 113, 133] }, // rose
-    { t: 1, c: [244, 63, 94] }, // red
+    { t: 0, c: [168, 196, 148] },
+    { t: 0.42, c: [224, 186, 112] },
+    { t: 0.7, c: [214, 146, 112] },
+    { t: 1, c: [216, 122, 110] },
   ];
   let a = stops[0];
   let b = stops[stops.length - 1];
@@ -328,16 +327,16 @@ class ThreatViz {
     this.controls.apply();
 
     // lighting stack
-    this.scene.add(new THREE.AmbientLight(0x8b9dc3, 0.35));
-    const hemi = new THREE.HemisphereLight(0x9ec5ff, 0x0a0c14, 0.55);
+    this.scene.add(new THREE.AmbientLight(0xd8d0c4, 0.72));
+    const hemi = new THREE.HemisphereLight(0xf3eee4, 0x1b1916, 0.62);
     this.scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xffffff, 0.85);
+    const key = new THREE.DirectionalLight(0xfff8ee, 0.95);
     key.position.set(4, 6, 3);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight(0x7aa2ff, 0.35);
+    const rim = new THREE.DirectionalLight(0xc4a36a, 0.18);
     rim.position.set(-3, 2, -4);
     this.scene.add(rim);
-    const fill = new THREE.PointLight(0x5b8cff, 0.45, 12);
+    const fill = new THREE.PointLight(0xe4ddd0, 0.4, 14);
     fill.position.set(0, 1.2, 0);
     this.scene.add(fill);
     this._fillLight = fill;
@@ -349,7 +348,7 @@ class ThreatViz {
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(4.5, 64),
       new THREE.MeshBasicMaterial({
-        color: 0x06080f,
+        color: 0x0e0d0b,
         transparent: true,
         opacity: 0.85,
         depthWrite: false,
@@ -467,7 +466,7 @@ class ThreatViz {
     const glow = new THREE.Mesh(
       new THREE.SphereGeometry(0.55, 32, 32),
       new THREE.MeshBasicMaterial({
-        color: 0x1a2a55,
+        color: 0x2a261f,
         transparent: true,
         opacity: 0.18,
         depthWrite: false,
@@ -480,7 +479,7 @@ class ThreatViz {
       this._line(
         new THREE.Vector3(-2.1, 0, 0),
         new THREE.Vector3(2.1, 0, 0),
-        0x334155,
+        0x3a342c,
         0.9
       );
       // tick marks
@@ -489,7 +488,7 @@ class ThreatViz {
         this._line(
           new THREE.Vector3(x, -0.06, 0),
           new THREE.Vector3(x, 0.06, 0),
-          0x475569,
+          0x4a4338,
           0.6
         );
       }
@@ -499,7 +498,7 @@ class ThreatViz {
     if (this.mode === '2d') {
       this._drawPlaneGrid(3.6, 8, 0);
       // subtle frame
-      this._rectFrame(1.8, 1.8, 0x243044);
+      this._rectFrame(1.8, 1.8, 0x3a342c);
       return;
     }
 
@@ -518,7 +517,7 @@ class ThreatViz {
     const box = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(3.4, 3.4, 3.4)),
       new THREE.LineBasicMaterial({
-        color: 0x2a3548,
+        color: 0x3a342c,
         transparent: true,
         opacity: 0.35,
       })
@@ -677,7 +676,7 @@ class ThreatViz {
   _addTargetMarker(target, { x, y, z }) {
     const group = new THREE.Group();
     group.position.set(x, y, z);
-    const color = 0xfbbf24;
+    const color = 0xc4a36a;
 
     const halo = new THREE.Mesh(
       new THREE.SphereGeometry(0.32, 24, 24),
@@ -703,7 +702,7 @@ class ThreatViz {
       new THREE.OctahedronGeometry(0.12, 0),
       new THREE.MeshStandardMaterial({
         color,
-        emissive: 0xb45309,
+        emissive: 0x8a6a32,
         emissiveIntensity: 0.75,
         metalness: 0.5,
         roughness: 0.2,
@@ -715,8 +714,8 @@ class ThreatViz {
     const spike = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.12, 0),
       new THREE.MeshStandardMaterial({
-        color: 0xfde68a,
-        emissive: 0xfbbf24,
+        color: 0xe4ddd0,
+        emissive: 0xc4a36a,
         emissiveIntensity: 0.4,
         metalness: 0.4,
         roughness: 0.3,
@@ -763,7 +762,7 @@ class ThreatViz {
     this.root.add(
       new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),
-        new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.55 })
+        new THREE.LineBasicMaterial({ color: 0xc4a36a, transparent: true, opacity: 0.55 })
       )
     );
 
@@ -772,8 +771,8 @@ class ThreatViz {
       const cone = new THREE.Mesh(
         new THREE.ConeGeometry(0.05, 0.14, 10),
         new THREE.MeshStandardMaterial({
-          color: 0xfbbf24,
-          emissive: 0xb45309,
+          color: 0xc4a36a,
+          emissive: 0x8a6a32,
           emissiveIntensity: 0.5,
         })
       );
@@ -794,7 +793,7 @@ class ThreatViz {
       this.root.add(
         new THREE.LineSegments(
           new THREE.BufferGeometry().setFromPoints(linkPts),
-          new THREE.LineBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.22 })
+          new THREE.LineBasicMaterial({ color: 0xc47064, transparent: true, opacity: 0.22 })
         )
       );
     }
@@ -924,7 +923,7 @@ class ThreatViz {
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(radius * 1.45, 0.01, 8, 32),
           new THREE.MeshBasicMaterial({
-            color: 0xff6b8a,
+            color: 0xc47064,
             transparent: true,
             opacity: 0.65,
           })
@@ -952,7 +951,7 @@ class ThreatViz {
         new THREE.LineSegments(
           geo,
           new THREE.LineBasicMaterial({
-            color: 0xff6b8a,
+            color: 0xc47064,
             transparent: true,
             opacity: 0.18,
           })

@@ -22,29 +22,28 @@ html, body {
   padding: 8px 16px;
   font-size: 12px;
   line-height: 1.4;
-  color: var(--text-secondary);
-  background: rgba(10, 12, 20, 0.94);
+  color: var(--text-muted);
+  background: #181612;
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
 }
-.demo-ribbon strong { color: var(--text); font-weight: 650; }
+.demo-ribbon strong { color: var(--text); font-weight: 600; }
 .demo-ribbon a {
-  color: var(--primary-hover);
+  color: var(--text-secondary);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
 }
-.demo-ribbon a:hover { text-decoration: underline; }
+.demo-ribbon a:hover { color: var(--text); text-decoration: underline; }
 .demo-ribbon .pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--primary-hover);
-  background: var(--primary-soft);
-  border: 1px solid rgba(91, 140, 255, 0.35);
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--signal);
+  background: transparent;
+  border: 1px solid var(--border-strong);
 }
 .brand-mark.has-icon {
   background-image: url("/competitor-scout/icon-192.png");
@@ -69,13 +68,14 @@ body.demo-web #llm-test-msg {
   display: none !important;
 }
 body.demo-web .settings-demo-notice {
-  border: 1px solid rgba(91, 140, 255, 0.28);
-  background: linear-gradient(180deg, rgba(91, 140, 255, 0.08), transparent);
+  border: 1px solid var(--border);
+  background: transparent;
+  border-radius: 2px;
 }
 body.demo-web .settings-demo-notice h3 {
-  color: var(--primary-hover);
+  color: var(--text);
 }
 body.demo-web .settings-demo-notice a {
-  color: var(--primary-hover);
+  color: var(--signal);
   font-weight: 600;
 }

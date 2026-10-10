@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Competitor Scout — browser demo (same UI as desktop, no real LLM)" />
-  <meta name="theme-color" content="#0b0d13" />
+  <meta name="theme-color" content="#12110e" />
   <title>Demo · Competitor Scout</title>
   <base href="/competitor-scout/" />
   <link rel="stylesheet" href="/competitor-scout/styles/app.css" />
@@ -35,7 +35,7 @@
   </div>
 <div id="boot" class="boot">
     <div class="boot-card">
-      <div class="brand-mark lg has-icon">竞</div>
+      <div class="brand-mark lg">竞</div>
       <div class="boot-title">竞品情报</div>
       <div class="boot-sub">正在加载工作区…</div>
       <div class="boot-bar"><i></i></div>
@@ -48,7 +48,7 @@
 
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark has-icon">竞</div>
+        <div class="brand-mark">竞</div>
         <div class="brand-text">
           <strong>竞品情报</strong>
           <span>Competitor Scout</span>
@@ -92,8 +92,9 @@
           <p class="subtitle" id="page-sub">威胁态势与待确认竞品</p>
         </div>
         <div class="topbar-actions">
-          <button class="btn ghost" id="btn-notify-toggle" data-i18n-title-zh="通知" data-i18n-title-en="Notifications" title="通知">
-            🔔 <span id="notify-badge" class="badge hidden">0</span>
+          <button class="btn ghost icon notify-btn" id="btn-notify-toggle" data-i18n-title-zh="通知" data-i18n-title-en="Notifications" title="通知" aria-label="通知">
+            <span class="notify-mark" aria-hidden="true"></span>
+            <span id="notify-badge" class="badge hidden">0</span>
           </button>
           <button class="btn" id="btn-export" data-i18n-zh="导出" data-i18n-en="Export" data-i18n-title-zh="导出" data-i18n-title-en="Export" title="导出">导出</button>
           <button class="btn primary" id="btn-quick-scan" data-i18n-zh="立即扫描" data-i18n-en="Scan now">立即扫描</button>

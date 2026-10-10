@@ -81,8 +81,9 @@
           <p class="subtitle" id="page-sub">威胁态势与待确认竞品</p>
         </div>
         <div class="topbar-actions">
-          <button class="btn ghost" id="btn-notify-toggle" data-i18n-title-zh="通知" data-i18n-title-en="Notifications" title="通知">
-            🔔 <span id="notify-badge" class="badge hidden">0</span>
+          <button class="btn ghost icon notify-btn" id="btn-notify-toggle" data-i18n-title-zh="通知" data-i18n-title-en="Notifications" title="通知" aria-label="通知">
+            <span class="notify-mark" aria-hidden="true"></span>
+            <span id="notify-badge" class="badge hidden">0</span>
           </button>
           <button class="btn" id="btn-export" data-i18n-zh="导出" data-i18n-en="Export" data-i18n-title-zh="导出" data-i18n-title-en="Export" title="导出">导出</button>
           <button class="btn primary" id="btn-quick-scan" data-i18n-zh="立即扫描" data-i18n-en="Scan now">立即扫描</button>

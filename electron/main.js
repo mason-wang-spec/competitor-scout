@@ -204,7 +204,7 @@ function createWindow() {
     minHeight: 680,
     // 安装包/进程名用英文 CompetitorScout；窗口标题可用中文
     title: '竞品情报 · CompetitorScout',
-    backgroundColor: '#0b0d13',
+    backgroundColor: '#12110e',
     // macOS：隐藏标题栏但保留红绿灯；内容区需自备 traffic-light 安全区
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     trafficLightPosition: isMac ? { x: 16, y: 18 } : undefined,
