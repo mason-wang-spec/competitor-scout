@@ -8,7 +8,7 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/wangyaominde/competitor-scout.git"
+    "url": "https://github.com/mason-wang-spec/competitor-scout.git"
   },
   "scripts": {
     "start": "electron .",

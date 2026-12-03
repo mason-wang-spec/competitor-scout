@@ -4,8 +4,8 @@
 
 > Turn “who’s eating my market, where I’m losing, and how to win next” into a local workflow you can run again and again.
 
-[![Demo](https://img.shields.io/badge/Live_Demo-Try_it-5b8cff?style=flat-square)](https://wangyaominde.github.io/competitor-scout/)
-[![Download](https://img.shields.io/badge/Download-macOS_/_Windows-111827?style=flat-square)](https://github.com/wangyaominde/competitor-scout/releases/tag/latest)
+[![Demo](https://img.shields.io/badge/Live_Demo-Try_it-5b8cff?style=flat-square)](https://mason-wang-spec.github.io/competitor-scout/)
+[![Download](https://img.shields.io/badge/Download-macOS_/_Windows-111827?style=flat-square)](https://github.com/mason-wang-spec/competitor-scout/releases/tag/latest)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 
 ---
@@ -27,8 +27,8 @@ API keys and your competitor library stay on **your machine**. They are **not** 
 
 | | |
 |---|---|
-| **Two-minute tour** | [Live Demo](https://wangyaominde.github.io/competitor-scout/) (sample data — **no LLM setup, no API key**) |
-| **Full power** | [Download desktop](https://github.com/wangyaominde/competitor-scout/releases/tag/latest) (bring your own LLM for real scans) |
+| **Two-minute tour** | [Live Demo](https://mason-wang-spec.github.io/competitor-scout/) (sample data — **no LLM setup, no API key**) |
+| **Full power** | [Download desktop](https://github.com/mason-wang-spec/competitor-scout/releases/tag/latest) (bring your own LLM for real scans) |
 
 If macOS says the app is “damaged,” it’s usually Gatekeeper quarantine—not a broken build:
 
@@ -80,7 +80,7 @@ The live demo **hides** LLM settings on purpose so nobody thinks the website nee
 With Node.js installed:
 
 ```bash
-git clone https://github.com/wangyaominde/competitor-scout.git
+git clone https://github.com/mason-wang-spec/competitor-scout.git
 cd competitor-scout
 npm install
 npm start
@@ -107,4 +107,4 @@ npm install
 
 [MIT](./LICENSE) — use it, fork it, ship it.
 
-Ideas or bugs? Open an [Issue](https://github.com/wangyaominde/competitor-scout/issues).
+Ideas or bugs? Open an [Issue](https://github.com/mason-wang-spec/competitor-scout/issues).

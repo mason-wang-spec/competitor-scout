@@ -4,8 +4,8 @@
 
 > 把「谁在跟我抢市场、哪里被压着、下一步怎么赢」变成桌面上能反复跑的工作流。
 
-[![Demo](https://img.shields.io/badge/在线_Demo-立即体验-5b8cff?style=flat-square)](https://wangyaominde.github.io/competitor-scout/)
-[![Download](https://img.shields.io/badge/下载-macOS_/_Windows-111827?style=flat-square)](https://github.com/wangyaominde/competitor-scout/releases/tag/latest)
+[![Demo](https://img.shields.io/badge/在线_Demo-立即体验-5b8cff?style=flat-square)](https://mason-wang-spec.github.io/competitor-scout/)
+[![Download](https://img.shields.io/badge/下载-macOS_/_Windows-111827?style=flat-square)](https://github.com/mason-wang-spec/competitor-scout/releases/tag/latest)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 
 ---
@@ -27,8 +27,8 @@
 
 | | |
 |---|---|
-| **两分钟上手** | [在线 Demo](https://wangyaominde.github.io/competitor-scout/)（示例数据，**不用填大模型、不用 API Key**） |
-| **完整能力** | [下载桌面版](https://github.com/wangyaominde/competitor-scout/releases/tag/latest)（接你自己的 LLM，真正扫描） |
+| **两分钟上手** | [在线 Demo](https://mason-wang-spec.github.io/competitor-scout/)（示例数据，**不用填大模型、不用 API Key**） |
+| **完整能力** | [下载桌面版](https://github.com/mason-wang-spec/competitor-scout/releases/tag/latest)（接你自己的 LLM，真正扫描） |
 
 macOS 若提示「已损坏，无法打开」，多半是系统隔离，不是安装包坏了：
 
@@ -80,7 +80,7 @@ open /Applications/CompetitorScout.app
 已有 Node.js 时：
 
 ```bash
-git clone https://github.com/wangyaominde/competitor-scout.git
+git clone https://github.com/mason-wang-spec/competitor-scout.git
 cd competitor-scout
 npm install
 npm start
@@ -107,4 +107,4 @@ npm install
 
 [MIT](./LICENSE) — 欢迎使用、改造与分享。
 
-有想法或问题？欢迎开 [Issue](https://github.com/wangyaominde/competitor-scout/issues)。
+有想法或问题？欢迎开 [Issue](https://github.com/mason-wang-spec/competitor-scout/issues)。

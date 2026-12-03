@@ -3710,7 +3710,7 @@
           </p>
           <p class="muted" style="font-size:12px;line-height:1.65">
             需要真实 LLM 扫描请下载桌面版：
-            <a class="linkish" href="https://github.com/wangyaominde/competitor-scout/releases/tag/latest" target="_blank" rel="noopener">Releases</a>
+            <a class="linkish" href="https://github.com/mason-wang-spec/competitor-scout/releases/tag/latest" target="_blank" rel="noopener">Releases</a>
           </p>
         </div>`
       : `
